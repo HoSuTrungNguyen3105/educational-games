@@ -597,7 +597,7 @@ export async function updateParentAdmin(parentId, { name, fullName, phone, email
     // (kể cả tên cũ có dấu) thì không kiểm — không khoá tài khoản cũ.
     const uname = validateUsername(username);
     const clash = await getCollection(USERS).findOne({ username: uname });
-    if (clash && clash.id !== parentId) throw httpError("Tên đăng nhập đã tồn tại", 409);
+    if (clash && clash.id !== parentId) throw Object.assign(httpError("Tên đăng nhập đã tồn tại", 409), { errorCode: "USERNAME_TAKEN" });
     updates.username = uname;
   }
   if (name !== undefined) {
@@ -613,7 +613,7 @@ export async function updateParentAdmin(parentId, { name, fullName, phone, email
     }
     if (updates.email && updates.email !== (parent.email || "")) {
       const clash = await getCollection(USERS).findOne({ email: updates.email });
-      if (clash && clash.id !== parentId) throw httpError("Email đã được sử dụng", 409);
+      if (clash && clash.id !== parentId) throw Object.assign(httpError("Email đã được sử dụng", 409), { errorCode: "EMAIL_TAKEN" });
     }
   }
   if (Object.keys(updates).length) {

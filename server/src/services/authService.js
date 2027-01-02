@@ -118,6 +118,14 @@ export function publicUser(user) {
   };
 }
 
+/** Lỗi trùng username/email kèm mã máy đọc được (409) cho client phân biệt. */
+export function duplicateError(kind) {
+  const err = new Error(kind === "email" ? "Email đã được sử dụng" : "Tên đăng nhập đã tồn tại");
+  err.status = 409;
+  err.errorCode = kind === "email" ? "EMAIL_TAKEN" : "USERNAME_TAKEN";
+  return err;
+}
+
 function normalizeRole(role) {
   if (role === "admin" || role === "student" || role === "parent") return role;
   return "teacher";
@@ -135,11 +143,11 @@ export async function createUser({ username, email, password, name, fullName, ph
   validatePasswordForRole(pwd, normalizeRole(role));
 
   const exists = await findByUsername(uname);
-  if (exists) throw new Error("Tên đăng nhập đã tồn tại");
+  if (exists) throw duplicateError("username");
 
   if (eml) {
     const emailExists = await findByEmail(eml);
-    if (emailExists) throw new Error("Email đã được sử dụng");
+    if (emailExists) throw duplicateError("email");
   }
 
   const generated = String(generatedPassword || "").trim();
@@ -154,7 +162,7 @@ export async function createUser({ username, email, password, name, fullName, ph
     role: normalizeRole(role),
     ...(normalizeRole(role) === "student" ? { studentCode: await generateStudentCode() } : {}),
     passwordHash: bcrypt.hashSync(pwd, 10),
-    ...(generated && generated === pwd ? { generatedPassword: generated } : {}),
+    ...(generated && generated === pwd ? { passwordGenerated: true } : {}),
     ageCode: normalizeAgeCode(ageCode),
     gender: normalizeGender(gender),
     createdAt: new Date().toISOString(),
@@ -174,6 +182,11 @@ export async function registerUser({ username, email, password, name, fullName, 
 }
 
 export async function listUsers() {
+  // Dọn mật khẩu plaintext đời cũ (generatedPassword) khỏi DB — chỉ giữ cờ.
+  await getCollection(COLLECTION).updateMany(
+    { generatedPassword: { $exists: true } },
+    [{ $set: { passwordGenerated: { $cond: [{ $ifNull: ["$generatedPassword", false] }, true, "$passwordGenerated"] } } }, { $unset: "generatedPassword" }],
+  ).catch(() => {});
   const docs = await getCollection(COLLECTION).find({}).sort({ createdAt: 1 }).toArray();
   // Backfill mã học sinh cho học sinh cũ (tài khoản tạo trước khi có field
   // này): sinh mã duy nhất rồi ghi lại DB ngay trong lượt liệt kê của admin,
@@ -281,7 +294,7 @@ export async function updateProfile(userId, { name, fullName, phone, email, pass
     if (eml !== (user.email || "")) {
       const emailExists = await findByEmail(eml);
       // Trùng với CHÍNH MÌNH (email lưu khác hoa/thường) thì không tính trùng.
-      if (emailExists && emailExists.id !== userId) throw new Error("Email đã được sử dụng");
+      if (emailExists && emailExists.id !== userId) throw duplicateError("email");
     }
     updates.email = eml;
   }
@@ -291,7 +304,7 @@ export async function updateProfile(userId, { name, fullName, phone, email, pass
     const ok = user.passwordHash && (await bcrypt.compare(currentPassword, user.passwordHash));
     if (!ok) throw new Error("Mật khẩu hiện tại không đúng");
     updates.passwordHash = bcrypt.hashSync(password, 10);
-    updates.generatedPassword = null;
+    updates.passwordGenerated = false;
   }
   // Bộ đồ avatar / thú cưng: chỉ nhận id hợp lệ, `updatedAt` do server đóng dấu.
   const now = new Date().toISOString();
@@ -464,7 +477,7 @@ export async function resetPassword(userId, newPassword) {
   validatePasswordForRole(pwd, user.role);
   await getCollection(COLLECTION).updateOne(
     { id: userId },
-    { $set: { passwordHash: bcrypt.hashSync(pwd, 10), generatedPassword: null } }
+    { $set: { passwordHash: bcrypt.hashSync(pwd, 10), passwordGenerated: false }, $unset: { generatedPassword: "" } }
   );
   return true;
 }
@@ -476,7 +489,7 @@ export async function resetPassword(userId, newPassword) {
  *   mode "shared": cả lớp dùng chung một mật khẩu giáo viên tự đặt (≥6 ký tự).
  *   mode "random": mỗi em một mật khẩu riêng 6 chữ số tự sinh (dễ gõ cho
  *                  học sinh nhỏ, không trùng trong lớp).
- * generatedPassword chỉ còn lưu nội bộ để biết mật khẩu do hệ thống sinh;
+ * chỉ lưu cờ passwordGenerated (không lưu mật khẩu plaintext);
  * không hiện ở bảng Người dùng/API danh sách — giáo viên phát mật khẩu
  * từ bảng kết quả ngay sau khi đặt lại (hiện một lần).
  * Chỉ đụng tài khoản role "student" đang thuộc lớp; trả
@@ -510,7 +523,7 @@ export async function resetClassStudentPasswords(classId, { mode = "random", pas
     const pwd = shared ? sharedPwd : nextRandom();
     await getCollection(COLLECTION).updateOne(
       { id: student.id },
-      { $set: { passwordHash: shared ? sharedHash : bcrypt.hashSync(pwd, 10), generatedPassword: pwd } },
+      { $set: { passwordHash: shared ? sharedHash : bcrypt.hashSync(pwd, 10), passwordGenerated: true }, $unset: { generatedPassword: "" } },
     );
     result.push({ username: student.username, name: student.name, password: pwd });
   }
@@ -538,7 +551,7 @@ export async function changePassword(userId, { currentPassword, newPassword } = 
   if (cur === nw) throw new Error("Mật khẩu mới trùng với mật khẩu hiện tại");
   await getCollection(COLLECTION).updateOne(
     { id: userId },
-    { $set: { passwordHash: bcrypt.hashSync(nw, 10), generatedPassword: null, updatedAt: new Date().toISOString() } }
+    { $set: { passwordHash: bcrypt.hashSync(nw, 10), passwordGenerated: false, updatedAt: new Date().toISOString() }, $unset: { generatedPassword: "" } }
   );
   return getCollection(COLLECTION).findOne({ id: userId });
 }
@@ -583,7 +596,7 @@ export async function updateUser(userId, { name, fullName, phone, email, role, u
     // cũ) không bị chặn. Tên mới phải hợp lệ + chưa ai dùng.
     const uname = validateUsername(username);
     const clash = await findByUsername(uname);
-    if (clash && clash.id !== userId) throw new Error("Tên đăng nhập đã tồn tại");
+    if (clash && clash.id !== userId) throw duplicateError("username");
     updates.username = uname;
   }
   if (name) updates.name = String(name).trim();
@@ -599,7 +612,7 @@ export async function updateUser(userId, { name, fullName, phone, email, role, u
     if (eml && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(eml)) throw new Error("Email không đúng định dạng");
     if (eml && eml !== (user.email || "")) {
       const emailExists = await findByEmail(eml);
-      if (emailExists) throw new Error("Email đã được sử dụng");
+      if (emailExists) throw duplicateError("email");
     }
     updates.email = eml || null;
   }

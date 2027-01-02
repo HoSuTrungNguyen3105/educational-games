@@ -1916,6 +1916,32 @@ async function directLearningAnalysis(body, req) {
   };
 }
 
+
+// ─────────────── Soạn tài liệu Document Studio (AI thật) ───────────────
+// Giáo viên nhập yêu cầu → model soạn nội dung đúng định dạng editor đang
+// mở (Word HTML/JSON, PowerPoint HTML/JSON). Không ghi DB, không nội dung
+// mẫu: AI lỗi/chưa cấu hình thì lỗi thật trả về UI.
+async function directGenerateDocument(body) {
+  const input = body != null && typeof body === "object" ? body : {};
+  const prompt = cleanText(typeof input.prompt === "string" ? input.prompt : "", 2000);
+  if (!prompt) throw new AiBackendError("Vui lòng nhập yêu cầu để AI tạo nội dung.", { httpCode: 400, kind: "upstream" });
+  const docType = input.docType === "powerpoint" ? "powerpoint" : "word";
+  const mode = input.mode === "json" ? "json" : "html";
+  const format = docType === "word"
+    ? (mode === "html" ? "HTML đoạn tài liệu Word (h1/h2/p/ul/ol/li/blockquote/table), không html/head/body, không markdown" : 'JSON {"title":string,"blocks":[{"type":"heading","level":1,"text":string},{"type":"paragraph","text":string},{"type":"list","ordered":false,"items":[string]}]}')
+    : (mode === "html" ? 'HTML các slide <section class="slide slide--title|slide--content"><h1|h2>...</h1|h2><p|ul>...</p|ul></section>, không markdown' : 'JSON {"title":string,"slides":[{"type":"title","title":string,"subtitle":string},{"type":"content","title":string,"content":[string]}]}');
+  const system = "Bạn là trợ lí soạn tài liệu học tập tiếng Việt cho giáo viên tiểu học. Chỉ trả nội dung đúng định dạng yêu cầu, không giải thích, không bọc code fence.";
+  const raw = await llmComplete(system, [{ role: "user", content: `Yêu cầu: ${prompt}\nĐịnh dạng bắt buộc: ${format}` }], "lesson");
+  let content = String(raw || "").trim().replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/, "").trim();
+  if (!content) throw new AiBackendError("AI không trả về nội dung. Hãy thử lại.", { httpCode: 502, kind: "badResponse" });
+  if (mode === "json") {
+    const parsed = tryParseJson(content) || salvageTruncatedJson(content);
+    if (!parsed || typeof parsed !== "object") throw new AiBackendError("AI trả JSON tài liệu không hợp lệ. Hãy thử lại.", { httpCode: 502, kind: "badResponse" });
+    content = JSON.stringify(parsed, null, 2);
+  }
+  return { content: content.slice(0, 60000), docType, mode };
+}
+
 // ─────────────────────────── Điều phối ───────────────────────────
 
 const DIRECT_OPS = {
@@ -1924,6 +1950,7 @@ const DIRECT_OPS = {
   "/api/ai/explain": { bucket: "explain", run: directExplain },
   "/api/ai/quizzes/generate": { bucket: "quiz", run: directGenerateQuiz },
   "/api/ai/generate-lesson": { bucket: "quiz", run: directGenerateLesson },
+  "/api/ai/generate-document": { bucket: "quiz", run: directGenerateDocument },
   "/api/ai/learning-analysis": { bucket: "analysis", run: directLearningAnalysis },
 };
 

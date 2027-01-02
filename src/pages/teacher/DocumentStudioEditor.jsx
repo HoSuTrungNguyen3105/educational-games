@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { navigate } from "../../lib/router.js";
 import { documentService } from "../../services/documentService.js";
+import { generateDocument } from "../../services/aiApi.js";
 import { matchesQuery } from "../../lib/searchText.js";
 import { useConfirm } from "../../hooks/useConfirm.js";
 import { ConfirmModal, Modal, Button, Input, Select } from "../../components/ui";
@@ -693,86 +694,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
     }
     setGenerating(true);
     try {
-      // TODO: Gọi API AI để tạo document
-      // Tạm thời: tạo nội dung mẫu dựa trên loại tài liệu
-      let aiContent = "";
-      const prompt = aiPrompt.trim().toLowerCase();
-
-      if (docType === "word") {
-        if (mode === "html") {
-          // Tạo HTML cho Word
-          if (prompt.includes("toán") || prompt.includes("math")) {
-            aiContent = `<h1>Bài học Toán</h1>\n<p>Đây là nội dung bài học Toán được tạo bởi AI.</p>\n<ul>\n<li>Khái niệm cơ bản</li>\n<li>Ví dụ minh họa</li>\n<li>Bài tập thực hành</li>\n</ul>`;
-          } else if (prompt.includes("văn") || prompt.includes("literature")) {
-            aiContent = `<h1>Bài học Ngữ Văn</h1>\n<p>Đây là nội dung bài học Ngữ Văn được tạo bởi AI.</p>\n<blockquote>Trích dẫn từ tác phẩm</blockquote>\n<p>Phân tích nội dung và nghệ thuật.</p>`;
-          } else {
-            aiContent = `<h1>Tài liệu học tập</h1>\n<p>Đây là nội dung tài liệu học tập được tạo bởi AI dựa trên yêu cầu của bạn.</p>\n<p>Bạn có thể chỉnh sửa nội dung này theo ý muốn.</p>`;
-          }
-        } else {
-          // Tạo JSON cho Word
-          if (prompt.includes("toán") || prompt.includes("math")) {
-            aiContent = `{
-  "title": "Bài học Toán",
-  "blocks": [
-    {
-      "type": "heading",
-      "level": 1,
-      "text": "Bài học Toán",
-      "align": "center"
-    },
-    {
-      "type": "paragraph",
-      "text": "Đây là nội dung bài học Toán được tạo bởi AI."
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": ["Khái niệm cơ bản", "Ví dụ minh họa", "Bài tập thực hành"]
-    }
-  ]
-}`;
-          } else {
-            aiContent = `{
-  "title": "Tài liệu học tập",
-  "blocks": [
-    {
-      "type": "heading",
-      "level": 1,
-      "text": "Tài liệu học tập",
-      "align": "center"
-    },
-    {
-      "type": "paragraph",
-      "text": "Đây là nội dung tài liệu học tập được tạo bởi AI dựa trên yêu cầu của bạn."
-    }
-  ]
-}`;
-          }
-        }
-      } else {
-        // PowerPoint
-        if (mode === "html") {
-          aiContent = `<section class="slide slide--title">\n<h1>Bài trình bày</h1>\n<p class="slide-subtitle">Được tạo bởi AI</p>\n</section>\n<section class="slide slide--content">\n<h2>Nội dung chính</h2>\n<ul>\n<li>Slide 1: Giới thiệu</li>\n<li>Slide 2: Nội dung chi tiết</li>\n<li>Slide 3: Kết luận</li>\n</ul>\n</section>`;
-        } else {
-          aiContent = `{
-  "title": "Bài trình bày",
-  "slides": [
-    {
-      "type": "title",
-      "title": "Bài trình bày",
-      "subtitle": "Được tạo bởi AI"
-    },
-    {
-      "type": "content",
-      "title": "Nội dung chính",
-      "content": ["Slide 1: Giới thiệu", "Slide 2: Nội dung chi tiết", "Slide 3: Kết luận"]
-    }
-  ]
-}`;
-        }
-      }
-
-      // Chèn nội dung: Word dùng editor insert, PowerPoint cập nhật draft trực tiếp
+      const { content: aiContent } = await generateDocument({ prompt: aiPrompt, docType, mode });
       if (docType === "word") {
         const ok = editorRef.current?.insert(`\n${aiContent}\n`);
         if (!ok) {
@@ -780,9 +702,7 @@ export default function DocumentStudioEditor({ documentId, showToast }) {
           return;
         }
       } else {
-        // PowerPoint: cập nhật draft JSON/HTML và tự động áp dụng
         setDrafts((d) => ({ ...d, [mode]: aiContent }));
-        // Nếu đang mở preview, apply ngay để cập nhật slides
         if (previewOpen) {
           const res = applySource(aiContent, mode, docType);
           if (res.ok) {

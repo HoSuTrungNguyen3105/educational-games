@@ -1174,17 +1174,15 @@
                     `${pl.name} ĐƯA: $${offerMoney}${offerProp ? ` + ${gameState.board[offerProp].name}` : ''}\n` +
                     `${pl.name} NHẬN: $${wantMoney}${wantProp ? ` + ${gameState.board[wantProp].name}` : ''}\n\n` +
                     `${targetPl.name} có đồng ý không?`;
-                closeModal();
-                const accepted = window.confirm(summary);
-                if (accepted) {
+                askConfirmGame('🤝 Giao dịch', summary, 'ĐỒNG Ý GIAO DỊCH', () => {
                     pl.money -= offerMoney; targetPl.money += offerMoney;
                     targetPl.money -= wantMoney; pl.money += wantMoney;
                     if (offerProp) { const c = gameState.board[offerProp]; c.ownerId = targetPl.id; pl.properties = pl.properties.filter(id => id != offerProp); targetPl.properties.push(Number(offerProp)); }
                     if (wantProp) { const c = gameState.board[wantProp]; c.ownerId = pl.id; targetPl.properties = targetPl.properties.filter(id => id != wantProp); pl.properties.push(Number(wantProp)); }
                     addLog(`🤝 Giao dịch giữa ${pl.name} và ${targetPl.name} thành công!`);
-                } else {
-                    addLog(`❌ ${targetPl.name} đã từ chối giao dịch.`);
-                }
+                    render();
+                });
+                uiState.modal.onCancel = () => { addLog(`❌ ${targetPl.name} đã từ chối giao dịch.`); render(); };
                 render();
             }
 
@@ -1265,6 +1263,9 @@
             // UI HELPERS
             // =========================
             function openModal(m) { uiState.modal = m; render(); }
+            function askConfirmGame(title, message, confirmLabel, onConfirm) { uiState.modal = { type: 'confirm', title, message, confirmLabel, onConfirm }; render(); }
+            window.__confirmYes = function() { const m = uiState.modal; uiState.modal = null; if (m && m.onConfirm) m.onConfirm(); else render(); };
+            window.__confirmNo = function() { const m = uiState.modal; uiState.modal = null; if (m && m.onCancel) m.onCancel(); else render(); };
             function closeModal() { if (questionTimer) { clearInterval(questionTimer); questionTimer = null; } uiState.modal = null; render(); }
             function flashToast(msg) { uiState.toast = msg; render(); setTimeout(() => { if(uiState.toast===msg){ uiState.toast=''; render(); } }, 2200); }
 
@@ -1420,6 +1421,18 @@
                 const m = uiState.modal;
                 if (!m) return '';
                 const T = activeTheme;
+
+                if (m.type === 'confirm') {
+                    const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+                    return `<div class="modal-overlay"><div class="modal">
+                      <h2>${esc(m.title || 'Xác nhận')}</h2>
+                      <div class="modal-body" style="white-space:pre-line">${esc(m.message || '')}</div>
+                      <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="window.__confirmNo()">${esc(m.cancelLabel || 'HỦY')}</button>
+                        <button class="btn btn-primary" onclick="window.__confirmYes()">${esc(m.confirmLabel || 'ĐỒNG Ý')}</button>
+                      </div>
+                    </div></div>`;
+                }
 
                 if (m.type === 'buy') {
                     const { cell, pl, wasDouble } = m;
@@ -1772,12 +1785,12 @@
             window.__bankrupt = function() { const m = uiState.modal; declareBankrupt(m.pl, m.creditor); };
             window.__retryDebt = function() { const pl = uiState.modal.pl; attemptResolveDebt(pl); };
             window.__quit = function() {
-                if (confirm('Bạn có chắc muốn thoát?')) {
+                askConfirmGame('Thoát ván?', 'Bạn có chắc muốn thoát?', 'THOÁT', () => {
                     postToParent('quit', {});
                     gameState = { players:[], board:[], currentPlayerIndex:0, turn:1, phase:'waiting', dice:[1,1], doublesStreak:0, log:[], winner:null, skipNextTurn:false, extraTurn:false };
                     uiState = { modal:null, toast:'' };
                     render();
-                }
+                });
             };
             window.__restart = function() {
                 gameState = { players:[], board:[], currentPlayerIndex:0, turn:1, phase:'waiting', dice:[1,1], doublesStreak:0, log:[], winner:null, skipNextTurn:false, extraTurn:false };
