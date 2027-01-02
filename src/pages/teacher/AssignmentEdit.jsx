@@ -1,13 +1,14 @@
 import { IconBack, IconFile, Button, Input, Select } from '../../components/ui/index.js';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { classService, assignmentService } from '../../services/api.js';
 import { loadMergedQuestionPool } from '../../lib/questionPool.js';
 import { navigate } from '../../lib/router.js';
-import { CircleAlert, Clock, SquareCheck, Square, Search} from 'lucide-react';
+import { CircleAlert, Clock, SquareCheck } from 'lucide-react';
 import TemplatePicker from '../../components/exam/TemplatePicker.jsx';
 import { templateLabel } from '../../components/exam/templateLabel.js';
 import { useSubjectOptions } from '../../lib/hooks.js';
 import { toDateTimeLocalVN } from '../../lib/formatVi.js';
+import QuestionPicker from '../../components/teacher/QuestionPicker.jsx';
 
 const TIME_OPTIONS = [
   { value: 30, label: '30 phút' },
@@ -28,7 +29,6 @@ export default function AssignmentEdit({ assignmentId }) {
   const [classes, setClasses] = useState([]);
   const [allQuestions, setAllQuestions] = useState([]);
   const [selectedQuestions, setSelectedQuestions] = useState(new Set());
-  const [searchQuery, setSearchQuery] = useState('');
   const [form, setForm] = useState({
     classId: '',
     title: '',
@@ -87,30 +87,6 @@ export default function AssignmentEdit({ assignmentId }) {
       }
     } catch (err) { setError(err.message); }
     setLoading(false);
-  }
-
-  const filteredQuestions = useMemo(() => {
-    return allQuestions.filter(q => {
-      const text = (q.content || q.question || '').toLowerCase();
-      return !searchQuery || text.includes(searchQuery.toLowerCase());
-    });
-  }, [allQuestions, searchQuery]);
-
-  function toggleQuestion(qId) {
-    setSelectedQuestions(prev => {
-      const next = new Set(prev);
-      if (next.has(qId)) next.delete(qId);
-      else next.add(qId);
-      return next;
-    });
-  }
-
-  function toggleAll() {
-    if (selectedQuestions.size === filteredQuestions.length) {
-      setSelectedQuestions(new Set());
-    } else {
-      setSelectedQuestions(new Set(filteredQuestions.map(q => q.id)));
-    }
   }
 
   async function handleSubmit(e) {
@@ -200,58 +176,12 @@ export default function AssignmentEdit({ assignmentId }) {
               <span className="assignment-edit__text--3">Chọn câu hỏi</span>
             </div>
             <span className="assignment-edit__text--4 admin-muted-text">
-              {selectedQuestions.size}/{filteredQuestions.length} câu đã chọn
+              {selectedQuestions.size}/{allQuestions.length} câu đã chọn
             </span>
           </div>
 
-          <div className="assignment-edit__block--2 admin-relative">
-            <Search className="assignment-edit__search admin-muted-text" />
-            <Input variant="plain" eventChange value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Tìm câu hỏi..."
-              className="assignment-edit__field--2 admin-bg-surface" />
-          </div>
-
-          <Button type="button" onClick={toggleAll}
-            className="assignment-edit__button--2 admin-flex-row">
-            {selectedQuestions.size === filteredQuestions.length ? (
-              <SquareCheck className="assignment-edit__square-check--2" />
-            ) : (
-              <Square className="assignment-edit__square" />
-            )}
-            {selectedQuestions.size === filteredQuestions.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
-          </Button>
-
-          <div className="assignment-edit__block--3">
-            {filteredQuestions.length === 0 ? (
-              <p className="assignment-edit__text--5 admin-muted-text">Không có câu hỏi nào</p>
-            ) : (
-              filteredQuestions.map(q => (
-                <Button key={q.id} type="button" onClick={() => toggleQuestion(q.id)}
-                  className={`assignment-edit__button--3 ${
-                    selectedQuestions.has(q.id)
-                      ? "assignment-edit__button--4 admin-bg-surface admin-accent-surface"
-                      : "assignment-edit__button--5 admin-bg-surface"
-                  }`}>
-                  <div className="assignment-edit__layout--6 admin-flex-row">
-                    {selectedQuestions.has(q.id) ? (
-                      <SquareCheck className="assignment-edit__square-check--3" />
-                    ) : (
-                      <Square className="assignment-edit__square--2 admin-muted-text" />
-                    )}
-                    <div className="assignment-edit__block--4 admin-flex-grow admin-min-width-zero">
-                      <p className="assignment-edit__text--6">{q.content || q.question}</p>
-                      <div className="assignment-edit__layout--7 admin-flex-row">
-                        {q.points != null && (
-                          <span className="assignment-edit__text--7 admin-muted-text">{q.points} điểm</span>
-                        )}
-                        <span className="assignment-edit__text--7 admin-muted-text">{q.options?.length || 0} đáp án</span>
-                      </div>
-                    </div>
-                  </div>
-                </Button>
-              ))
-            )}
-          </div>
+          <QuestionPicker questions={allQuestions} selected={selectedQuestions} onChange={setSelectedQuestions}
+            emptyText="Không có câu hỏi nào trong ngân hàng." />
         </div>
 
         <div className="assignment-edit__panel admin-panel-surface admin-bg-surface">
