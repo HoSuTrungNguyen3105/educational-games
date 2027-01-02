@@ -11,7 +11,7 @@ const checks=[
  ['grid height on grid itself', pet.includes('lg:h-[calc(100dvh-96px)]')],
  ['embedded prop', pet.includes('PetPage({ embedded = false })')],
  ['embedded hides own header', pet.includes('{!embedded && (')],
- ['embedded stage first', pet.includes('"order-1"')],
+ ['embedded stage first', pet.includes('order-1 overflow-hidden')],
  ['kid embeds pet', kid.includes('exploreKey === "pet"') && kid.includes('<PetPage embedded />')],
  ['nav shortcut pet', nav.includes('key: "pet"') && nav.includes('pet: PawPrint')],
  ['old /pet route kept', routes.includes('pet: () => <PetPage />')],

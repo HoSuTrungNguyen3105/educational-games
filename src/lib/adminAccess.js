@@ -40,6 +40,7 @@ const FALLBACK_PERMISSIONS = {
   "admin-audit-logs": ["audit_logs.view"],
   "admin-client-errors": ["client_errors.view", "games.manage"],
   "admin-system-status": ["settings.view"],
+  "admin-dev-api": ["settings.view"],
 };
 
 /* Trang chỉ admin, kể cả khi vai trò khác được cấp quyền menu tương ứng
@@ -47,6 +48,7 @@ const FALLBACK_PERMISSIONS = {
 const ADMIN_ONLY_PAGES = new Set([
   "admin-parents",
   "admin-audit-logs",
+  "admin-dev-api",
   "admin-ai-manage",
   "admin-zalo-oa",
   "admin-ai-history",

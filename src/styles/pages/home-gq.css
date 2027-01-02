@@ -4271,3 +4271,35 @@ html[data-anime-home="1"] .gq-mxmas__mascot {
   .gq-continue--mobile .gq-continue__cta { min-height: 50px; font-size: 16px; padding: 11px 20px; }
   .gq-upcoming--mobile .gq-continue__cta { min-height: 50px; font-size: 15.5px; }
 }
+
+/* Home 02/01 chiều (ảnh Nguyên): nút Học tiếp/Xem tiến độ ở thẻ Học
+ * tiếp + Bài tập sắp hạn bị phình rộng sát border card do đợt thân
+ * thiện trẻ tiểu học tăng padding ngang 18–20px + chữ 15.5–16px.
+ * Thu padding ngang/chữ lại, nút chỉ rộng theo nội dung (không giãn
+ * theo hàng), chừa chỗ cho link "Tất cả" cùng hàng; vẫn giữ vùng
+ * chạm >=44px cho bé. Áp cả cột phải desktop lẫn 2 thẻ mobile. */
+.gq-academy__right .gq-continue__actions,
+.gq-continue--mobile .gq-continue__actions,
+.gq-upcoming--mobile .gq-continue__actions { gap: 10px; }
+.gq-academy__right .gq-continue__cta,
+.gq-continue--mobile .gq-continue__cta,
+.gq-upcoming--mobile .gq-continue__cta {
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14.5px;
+}
+.gq-academy__right .gq-continue__actions .gq-continue__cta,
+.gq-continue--mobile .gq-continue__actions .gq-continue__cta,
+.gq-upcoming--mobile .gq-continue__actions .gq-continue__cta {
+  max-width: calc(100% - 58px);
+}
+@media (max-width: 820px) {
+  .gq-continue--mobile .gq-continue__cta,
+  .gq-upcoming--mobile .gq-continue__cta {
+    min-height: 46px;
+    padding: 9px 14px;
+    font-size: 15px;
+  }
+}

@@ -227,6 +227,8 @@ const RULES = [
   { m: "PUT", re: /^\/system\/monitoring\/thresholds$/, perms: ["settings.edit"] },
   { m: "POST", re: /^\/system\/monitoring\/sample$/, perms: ["settings.edit"] },
   { re: /^\/system\//, perms: ["settings.view"] },              // status / storage / scan / logs / config / monitoring (đọc)
+  // Trang Dev API Explorer: catalog route — route còn chốt requireRoles("admin").
+  { re: /^\/dev\//, perms: ["settings.view"] },
   // Trang Anime Theme Studio: chỉ admin có anime_theme.view (route còn
   // chốt requireRoles("admin") — giáo viên được cấp quyền này vẫn bị chặn).
   { re: /^\/anime-theme(\/|$)/, perms: ["anime_theme.view"] },

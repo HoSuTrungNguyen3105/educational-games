@@ -61,6 +61,7 @@ const ROUTES = [
   { name: "admin-client-errors", pattern: "/dashboard/client-errors" },
   { name: "admin-audit-logs", pattern: "/dashboard/audit-logs" },
   { name: "admin-system-status", pattern: "/dashboard/system-status" },
+  { name: "admin-dev-api", pattern: "/dashboard/dev-api" },
   // Cài đặt khu quản trị: đổi mật khẩu thật qua API + dữ liệu cục bộ
   { name: "admin-settings", pattern: "/dashboard/settings" },
   // Anime Theme Studio (chuyển từ repo anime-theme-studio): chỉ admin +

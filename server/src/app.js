@@ -13,6 +13,7 @@ import gamesRouter from "./routes/games.js";
 import gameConfigsRouter from "./routes/gameConfigs.js";
 import clientErrorsRouter from "./routes/clientErrors.js";
 import auditLogsRouter from "./routes/auditLogs.js";
+import devApiRouter from "./routes/devApi.js";
 import dashboardAlertsRouter from "./routes/dashboardAlerts.js";
 import wrongAnswersRouter from "./routes/wrongAnswers.js";
 import gradebookRouter from "./routes/gradebook.js";
@@ -187,6 +188,8 @@ app.use("/api/games", gamesRouter);
 app.use("/api/game-configs", gameConfigsRouter);
 app.use("/api/client-errors", clientErrorsRouter);
 app.use("/api/audit-logs", auditLogsRouter);
+// Trang Dev API Explorer (chỉ admin): catalog route quét từ mã nguồn đang chạy.
+app.use("/api/dev", devApiRouter);
 app.use("/api/dashboard", dashboardAlertsRouter);
 app.use("/api/wrong-answers", wrongAnswersRouter);
 app.use("/api/gradebook", gradebookRouter);

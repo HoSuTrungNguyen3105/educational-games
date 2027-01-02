@@ -48,7 +48,7 @@
    sau theo hướng đi; lớp __bob nhún theo nhịp bước chân. */
 .pet-live__wander {
   position: absolute; left: 50%; bottom: 34px; z-index: 2;
-  margin-left: 13%;
+  margin-left: -92px; /* căn giữa pet 185px — sân khấu chỉ còn pet */
   animation: pl-wander 20s cubic-bezier(.45, 0, .55, 1) infinite;
   will-change: transform;
 }
@@ -76,7 +76,7 @@
 }
 .pet-live__shadow {
   position: absolute; left: 50%; bottom: 22px; z-index: 1;
-  width: 150px; height: 20px; transform: translateX(-38%);
+  width: 150px; height: 20px; margin-left: -75px;
   border-radius: 50%; background: rgba(90, 50, 20, .18);
   animation: pl-wander 20s cubic-bezier(.45, 0, .55, 1) infinite;
   will-change: transform;
@@ -112,9 +112,9 @@
   position: absolute; z-index: 3; font-size: 19px; opacity: 0;
   animation: pl-heart-float 1.6s ease-out infinite;
 }
-.pet-live__heart--1 { left: 56%; top: 30%; }
-.pet-live__heart--2 { left: 63%; top: 24%; animation-delay: .35s; font-size: 15px; }
-.pet-live__heart--3 { left: 49%; top: 22%; animation-delay: .7s; font-size: 17px; }
+.pet-live__heart--1 { left: 46%; top: 30%; }
+.pet-live__heart--2 { left: 54%; top: 24%; animation-delay: .35s; font-size: 15px; }
+.pet-live__heart--3 { left: 40%; top: 22%; animation-delay: .7s; font-size: 17px; }
 @keyframes pl-heart-float {
   0%   { opacity: 0; transform: translateY(8px) scale(.7); }
   25%  { opacity: 1; }
@@ -142,3 +142,18 @@
   .pet-live__heart, .pet-live__bowl { animation: none !important; }
   .pet-live__heart { display: none; }
 }
+
+/* Nút hành động pet: màu khai tường minh tại đây. Trước đây Vuốt cằm
+   (bg-pink-600) / Chu trình (bg-teal-600) hiện trắng mờ chữ trắng trên
+   production vì utility đó không có trong bundle student đang tải
+   (Nguyên chụp 02/01/2027). */
+.pet-page .pet-action { color: #fff; opacity: 1; }
+.pet-page .pet-action--feed { background-color: #f97316; }
+.pet-page .pet-action--feed:hover { background-color: #ea580c; }
+.pet-page .pet-action--chin { background-color: #db2777; }
+.pet-page .pet-action--chin:hover { background-color: #be185d; }
+.pet-page .pet-action--back { background-color: #8b5cf6; }
+.pet-page .pet-action--back:hover { background-color: #7c3aed; }
+.pet-page .pet-action--schedule { background-color: #0d9488; }
+.pet-page .pet-action--schedule:hover { background-color: #0f766e; }
+.pet-page .pet-action:disabled { opacity: .75; }
